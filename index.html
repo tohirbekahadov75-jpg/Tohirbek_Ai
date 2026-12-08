@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a84ff">
+<title>Tohirbek AI — 1.0 Versiya</title>
+<style>
+:root {
+  --bg-grad: radial-gradient(circle at 15% 10%, #dbeafe 0%, #eef2ff 38%, #f5f3ff 70%, #e0f2fe 100%);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(0, 122, 255, 0.08);
+  --text: #0b0f19;
+  --muted: #525b70;
+  --blue: #007aff;
+  --indigo: #5856d6;
+  --purple: #af52de;
+  --teal: #30b0c7;
+  --green: #34c759;
+  --orange: #ff9500;
+  --red: #ff3b30;
+  --shadow: 0 14px 34px rgba(18, 32, 68, 0.09), 0 2px 6px rgba(18, 32, 68, 0.04);
+  --shadow-lg: 0 24px 54px rgba(18, 32, 68, 0.16);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.25px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 96px;
+}
+
+/* Liquid Glass Mesh & Dynamic Aurora Orbs */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.72;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+  animation: floatBlob 7.5s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+.blob-1 { width: 340px; height: 340px; background: linear-gradient(135deg, #60a5fa, #38bdf8); top: -80px; left: -70px; }
+.blob-2 { width: 380px; height: 380px; background: linear-gradient(135deg, #c084fc, #f472b6); top: 22%; right: -110px; animation-delay: -4s; }
+.blob-3 { width: 320px; height: 320px; background: linear-gradient(135deg, #34d399, #2dd4bf); bottom: 2%; left: 6%; animation-delay: -8s; }
+
+@keyframes floatBlob {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  100% { transform: translate3d(32px, 42px, 0) scale(1.12) rotate(12deg); }
+}
+
+/* Floating Liquid Glass Header + Dynamic Island Pill */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 12px 16px;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(244, 247, 255, 0.64);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+}
+.header-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.menuBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow), var(--specular);
+  color: var(--text);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+  padding: 0;
+  margin: 0;
+}
+.menuBtn:active { transform: scale(0.88); }
+
+.logo {
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.7px;
+  color: var(--text);
+  cursor: pointer;
+}
+.logo span {
+  background: linear-gradient(135deg, #007aff, #6366f1, #d946ef);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Dynamic Status Island */
+.dynamic-island {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0d111d;
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(13, 17, 29, 0.24), inset 0 1px 1px rgba(255,255,255,0.22);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), padding 0.25s;
+  white-space: nowrap;
+}
+.dynamic-island:active { transform: scale(0.92); }
+.island-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 10px #34c759;
+  animation: pulseDot 1.8s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
+}
+
+/* Drawer Menu */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 18, 34, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.18s ease;
+}
+.scrim.open { opacity: 1; visibility: visible; }
+
+.drawer {
+  position: fixed;
+  z-index: 31;
+  inset: 10px auto 10px 10px;
+  width: min(84vw, 320px);
+  border-radius: 30px;
+  padding: 20px 16px 28px;
+  background: rgba(252, 253, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg), var(--specular);
+  transform: translateX(-115%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
+  overflow-y: auto;
+}
+.drawer.open { transform: translateX(0); }
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 21px;
+  padding: 4px 4px 16px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.drawerHead span { color: var(--blue); }
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.06);
+  color: var(--text);
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.menuCaption {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin: 16px 8px 8px;
+}
+.drawer a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  padding: 12px 14px;
+  margin: 5px 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  font-weight: 650;
+  font-size: 15px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s;
+}
+.drawer a:active, .drawer a.active-link {
+  background: linear-gradient(135deg, #007aff, #5856d6);
+  color: #fff;
+  transform: scale(0.97);
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.26);
+}
+.drawerNote {
+  margin: 18px 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Main Container & Spring View Transitions */
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+}
+.view {
+  display: none;
+  animation: springView 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.view.active { display: block; }
+
+@keyframes springView {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Spatial Holographic Hero Banner */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0066ff 0%, #4f46e5 48%, #9333ea 100%);
+  border-radius: var(--radius-xl);
+  padding: 26px 22px;
+  color: #fff;
+  box-shadow: 0 22px 46px rgba(37, 99, 235, 0.32), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 90deg at 50% 50%, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.18) 120deg, rgba(255,255,255,0) 240deg);
+  will-change: transform;
+  animation: auroraSpin 9s linear infinite;
+  pointer-events: none;
+}
+@keyframes auroraSpin {
+  100% { transform: rotate(360deg); }
+}
+.hero-top-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(28px, 7.5vw, 40px);
+  margin: 0 0 8px;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+.hero p {
+  position: relative;
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Interactive Quick Widgets Strip */
+.widget-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.mini-widget {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow), var(--specular);
+  border-radius: 20px;
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mini-widget:active { transform: scale(0.93); }
+.mini-widget .mw-val {
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--blue);
+  display: block;
+}
+.mini-widget .mw-lbl {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+/* Liquid Glass App Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow), var(--specular);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s; transform: translateZ(0);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.card:hover::after { left: 140%; }
+.card:active {
+  transform: scale(0.94);
+  box-shadow: 0 8px 22px rgba(0, 122, 255, 0.2);
+}
+
+.ios-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255,255,255,0.5);
+  margin-bottom: 12px;
+}
+.ic-blue { background: linear-gradient(135deg, #007aff, #38bdf8); }
+.ic-indigo { background: linear-gradient(135deg, #5856d6, #a855f7); }
+.ic-green { background: linear-gradient(135deg, #22c55e, #06b6d4); }
+.ic-orange { background: linear-gradient(135deg, #f97316, #ef4444); }
+.ic-gold { background: linear-gradient(135deg, #facc15, #f59e0b); }
+.ic-teal { background: linear-gradient(135deg, #14b8a6, #0284c7); }
+.ic-dark { background: linear-gradient(135deg, #1e293b, #475569); }
+.ic-pink { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+
+.card h2 {
+  font-size: 16.5px;
+  font-weight: 800;
+  margin: 0 0 5px;
+  color: var(--text);
+  letter-spacing: -0.35px;
+}
+.card p {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.42;
+  margin: 0;
+}
+
+/* Ultra-Premium Cyber Protection Guide Cards */
+.cyber-hero-strip {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 18px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 14px 32px rgba(2, 132, 199, 0.22), inset 0 1px 1px rgba(255,255,255,0.28);
+}
+.cyber-hero-strip h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 850;
+  color: #fff;
+}
+.cyber-hero-strip p {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.9);
+  line-height: 1.5;
+}
+.shield-rule-card {
+  background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(244,248,255,0.9));
+  border: 1.5px solid rgba(255,255,255,0.98);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05), var(--specular);
+  border-radius: 22px;
+  padding: 16px 16px;
+  margin-bottom: 12px;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.shield-rule-card.danger-rule {
+  border-left: 4.5px solid #f43f5e;
+  background: linear-gradient(145deg, #ffffff, #fff5f6);
+}
+.shield-rule-card.fix-rule {
+  border-left: 4.5px solid #10b981;
+  background: linear-gradient(145deg, #ffffff, #f2fdf8);
+}
+.rule-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.rule-badge {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+.rb-red { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.rb-blue { background: linear-gradient(135deg, #007aff, #4f46e5); }
+.rb-green { background: linear-gradient(135deg, #10b981, #059669); }
+.rb-amber { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.rule-head h3 {
+  margin: 0;
+  font-size: 15.8px;
+  font-weight: 820;
+  color: #0b0f19;
+}
+.shield-rule-card p, .shield-rule-card li {
+  font-size: 13.8px;
+  line-height: 1.54;
+  color: #263042;
+  margin: 0 0 6px;
+}
+.shield-rule-card ul {
+  padding-left: 18px;
+  margin: 6px 0 0;
+}
+
+/* Tool Panels */
+section.tool {
+  background: var(--glass-strong);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow), var(--specular);
+  border-radius: var(--radius-xl);
+  padding: 20px 18px;
+  margin-bottom: 16px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+h2.section {
+  font-size: 21px;
+  font-weight: 850;
+  margin: 0;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.back-chip {
+  background: rgba(0, 122, 255, 0.12);
+  color: var(--blue);
+  border: 1px solid rgba(0, 122, 255, 0.25);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  margin: 0;
+  box-shadow: none;
+}
+
+/* Sub-tabs inside sections */
+.seg-control {
+  display: flex;
+  gap: 6px;
+  background: rgba(118, 118, 128, 0.14);
+  padding: 4px;
+  border-radius: 15px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.seg-btn {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 750;
+  box-shadow: none;
+  margin: 0;
+  white-space: nowrap;
+  transition: 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.seg-btn.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.09);
+}
+
+/* Lesson Cards */
+.lesson-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  border-radius: 20px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+}
+.lesson-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lesson-card p, .lesson-card li {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #252b3b;
+  margin: 0 0 6px;
+}
+.lesson-card ul {
+  padding-left: 18px;
+  margin: 6px 0 0;
+}
+.code-snippet {
+  background: #131722;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  padding: 12px;
+  border-radius: 14px;
+  overflow-x: auto;
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+/* Forms & Buttons */
+label.small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid #d4dae8;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.16);
+}
+button {
+  border: 0;
+  border-radius: 16px;
+  padding: 13px 18px;
+  background: linear-gradient(135deg, #007aff, #4f46e5);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  margin: 6px 6px 6px 0;
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28), inset 0 1px 1px rgba(255,255,255,0.35);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+button:active { transform: scale(0.95); }
+button.secondary {
+  background: rgba(232, 241, 255, 0.95);
+  color: #0066d6;
+  border: 1px solid #c9dfff;
+  box-shadow: none;
+}
+button.danger {
+  background: #ffe8e6;
+  color: #d92d20;
+  border: 1px solid #ffc9c4;
+  box-shadow: none;
+}
+
+.output {
+  background: rgba(240, 245, 255, 0.9);
+  border: 1px solid #d5e0f2;
+  border-radius: 17px;
+  padding: 14px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.small {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Chat */
+.chatlog {
+  height: 240px;
+  overflow-y: auto;
+  background: rgba(242, 245, 251, 0.85);
+  border: 1px solid #dce3f0;
+  border-radius: 20px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msg {
+  padding: 10px 14px;
+  border-radius: 19px;
+  max-width: 86%;
+  line-height: 1.45;
+  font-size: 14.5px;
+  white-space: pre-wrap;
+}
+.bot {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid #e2e7f2;
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+}
+.user {
+  background: linear-gradient(135deg, #007aff, #5856d6);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+}
+
+/* Ultra-Premium Spatial Quiz & Feedback Engine */
+.quiz-rules-pill {
+  background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(235,244,255,0.75));
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.95);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04), var(--specular);
+  border-radius: 18px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.timerBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(226, 240, 255, 0.92), rgba(236, 233, 254, 0.92));
+  backdrop-filter: blur(20px);
+  color: #0056d2;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-weight: 850;
+  font-size: 14.5px;
+  margin: 10px 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.1), var(--specular);
+}
+.timerBar.warning {
+  background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+  color: #be123c;
+  border-color: #fda4af;
+  animation: pulseWarn 0.9s infinite alternate;
+}
+@keyframes pulseWarn {
+  from { transform: scale(1); }
+  to { transform: scale(1.015); }
+}
+.progressTrack {
+  height: 10px;
+  background: rgba(203, 213, 225, 0.55);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 2px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+}
+#phishingProgressFill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #007aff, #6366f1, #d946ef);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.55);
+  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.question-stage {
+  animation: qSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes qSlideIn {
+  from { opacity: 0; transform: translateX(14px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.question-card-box {
+  background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(244,248,255,0.88));
+  border: 1px solid rgba(255,255,255,0.98);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06), var(--specular);
+  border-radius: 22px;
+  padding: 16px 16px 14px;
+  margin-bottom: 14px;
+}
+.q-badge-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #007aff, #5856d6);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.25);
+}
+.questionText {
+  font-size: 17px;
+  line-height: 1.48;
+  font-weight: 800;
+  color: #0b0f19;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+.answerList {
+  display: grid;
+  gap: 10px;
+}
+.ans-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  margin: 0;
+  padding: 13px 15px;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
+  border: 1.5px solid rgba(212, 220, 235, 0.9);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04), var(--specular);
+  font-size: 14.5px;
+  font-weight: 680;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.ans-option:active { transform: scale(0.96); }
+.ans-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+}
+.ans-letter {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 11px;
+  background: #eef2f9;
+  color: #475569;
+  font-weight: 850;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  transition: 0.22s ease;
+}
+.ans-status-ico {
+  font-size: 17px;
+  font-weight: 800;
+  min-width: 22px;
+  text-align: right;
+}
+
+/* Correct & Wrong Interactive Option States */
+.ans-option.ans-correct {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border-color: #10b981;
+  color: #065f46;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.18);
+  animation: popSuccess 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ans-option.ans-correct .ans-letter {
+  background: #10b981;
+  color: #ffffff;
+}
+.ans-option.ans-wrong {
+  background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+  border-color: #f43f5e;
+  color: #9f1239;
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.16);
+  animation: shakeWrong 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.ans-option.ans-wrong .ans-letter {
+  background: #f43f5e;
+  color: #ffffff;
+}
+
+@keyframes popSuccess {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+}
+
+/* Sleek Dynamic Feedback Banner (replaces plain gray box) */
+.feedback-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 20px;
+  padding: 14px 15px;
+  margin-top: 14px;
+  font-size: 13.8px;
+  line-height: 1.48;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1.5px solid transparent;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+}
+.feedback-banner.fb-neutral {
+  background: rgba(241, 245, 255, 0.88);
+  border-color: rgba(199, 218, 255, 0.85);
+  color: #334155;
+}
+.feedback-banner.fb-correct {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #34d399;
+  color: #064e3b;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16);
+  animation: springView 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feedback-banner.fb-wrong {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border-color: #fb7185;
+  color: #881337;
+  box-shadow: 0 10px 24px rgba(244, 63, 94, 0.15);
+  animation: springView 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fb-icon-badge {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+.fb-neutral .fb-icon-badge { background: linear-gradient(135deg, #007aff, #6366f1); }
+.fb-correct .fb-icon-badge { background: linear-gradient(135deg, #10b981, #059669); }
+.fb-wrong .fb-icon-badge { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+
+.fb-body strong {
+  display: block;
+  font-size: 14.5px;
+  margin-bottom: 2px;
+}
+
+/* Final Score Card */
+.final-score-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-top: 14px;
+  box-shadow: 0 18px 40px rgba(30, 27, 75, 0.28), inset 0 1px 1px rgba(255,255,255,0.25);
+  animation: springView 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.final-pct {
+  font-size: 38px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #38bdf8, #34d399, #facc15);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.15;
+  margin: 6px 0;
+}
+
+.quizActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.quizActions button {
+  flex: 1;
+  margin: 0;
+  border-radius: 17px;
+  padding: 13px 16px;
+}
+.restart-quiz-btn {
+  width: 100%;
+  margin: 10px 0 0;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+/* Social & Contact Cards */
+.social-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #dce3f0;
+  border-radius: 20px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.social-link-card:active { transform: scale(0.97); }
+.social-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
+.fps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.fps-chip {
+  background: #ffffff;
+  color: var(--text);
+  border: 1.5px solid #d4dceb;
+  border-radius: 14px;
+  padding: 11px 8px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  text-align: center;
+}
+.fps-chip.active-fps {
+  background: linear-gradient(135deg, #007aff, #4f46e5);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgba(0, 122, 255, 0.28);
+}
+.fps-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0d111d;
+  color: #34c759;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 5-Star Rating UI */
+.star-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.star-btn {
+  background: #ffffff;
+  border: 1.5px solid #d4dceb;
+  border-radius: 16px;
+  font-size: 28px;
+  padding: 10px 14px;
+  margin: 0;
+  color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s, border-color 0.15s, background 0.15s;
+}
+.star-btn.active-star {
+  color: #ffb800;
+  border-color: #ffb800;
+  background: #fffbeb;
+  transform: scale(1.1);
+}
+
+/* Rating Table / List */
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #e1e6f0;
+  border-radius: 17px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.rank-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8f1ff;
+  color: var(--blue);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+
+/* Floating Liquid Glass Bottom Dock */
+.bottom-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  z-index: 14;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), var(--specular);
+  display: flex;
+  justify-content: space-around;
+  padding: 7px 6px;
+}
+.tab-item {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 11px;
+  margin: 0;
+  border-radius: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+}
+.tab-item:active { transform: scale(0.9); }
+.tab-item span.t-ico { font-size: 20px; line-height: 1; }
+.tab-item.active-tab {
+  color: var(--blue);
+  background: rgba(0, 122, 255, 0.11);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 18px 16px 34px;
+}
+</style>
+</head>
+<body>
+
+<div class="ambient-bg">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="menuBtn" id="menuBtn" aria-label="Menyuni ochish" onclick="toggleMenu()">☰</button>
+      <div class="logo" onclick="showView('home')">Tohirbek <span>AI</span></div>
+    </div>
+    <div class="dynamic-island" onclick="showView('chat')" title="Tohirbek AI faol"><span class="island-dot"></span><span>1.0 Versiya</span></div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" onclick="toggleMenu()"></div>
+
+<nav class="drawer" id="drawer" aria-label="Asosiy menyu">
+  <div class="drawerHead">
+    <strong>Tohirbek <span>AI</span></strong>
+    <button class="closeBtn" onclick="toggleMenu()" aria-label="Yopish">×</button>
+  </div>
+  <p class="menuCaption">ASOSIY BO‘LIMLAR</p>
+  <a href="#" data-view="home" onclick="navTo('home');return false">🏠 Bosh sahifa</a>
+  <a href="#" data-view="cyber" onclick="navTo('cyber');return false">🛡️ Kiberxavfsizlik</a>
+  <a href="#" data-view="test" onclick="navTo('test');return false">📝 20 Savolli Test</a>
+  <a href="#" data-view="programs" onclick="navTo('programs');return false">💻 Dasturlar va Kodlash</a>
+  <a href="#" data-view="chat" onclick="navTo('chat');return false">🤖 AI yordamchi</a>
+  <p class="menuCaption">SHAXSIY VA ALOQA</p>
+  <a href="#" data-view="profile" onclick="navTo('profile');return false">👤 Mening profilim</a>
+  <a href="#" data-view="rating" onclick="navTo('rating');return false">🏆 Reyting</a>
+  <a href="#" data-view="rateApp" onclick="navTo('rateApp');return false">⭐ Ilovani baholash</a>
+  <a href="#" data-view="social" onclick="navTo('social');return false">🌐 Ijtimoiy tarmoqlar</a>
+  <a href="#" data-view="contact" onclick="navTo('contact');return false">✉️ Admin bilan bog‘lanish</a>
+  <a href="#" data-view="settings" onclick="navTo('settings');return false">⚙️ Sozlamalar</a>
+  <a href="#" data-view="admin" onclick="navTo('admin');return false">🔐 Admin paneli</a>
+  <div class="drawerNote">Tohirbek AI 1.0 — Barcha bo‘limlar telefon va kompyuter ekraniga moslashtirilgan.</div>
+</nav>
+
+<main>
+  <!-- 1. BOSH SAHIFA -->
+  <div class="view active" id="homeView">
+    <div class="hero">
+      <div class="hero-badge">✨ 1.0 VERSIYA · BIRINCHI CHIQARILISH</div>
+      <h1>Salom, <span id="heroUserName">Foydalanuvchi</span>! 👋</h1>
+      <p>Kiberxavfsizlik, dasturlash, texnologiyalar va sun’iy intellekt — barchasi bitta zamonaviy platformada.</p>
+    </div>
+
+    <div class="widget-strip">
+      <div class="mini-widget" onclick="showView('test')">
+        <span class="mw-val">20 ta</span>
+        <span class="mw-lbl">⏱️ 30 daq Test</span>
+      </div>
+      <div class="mini-widget" onclick="showView('cyber')">
+        <span class="mw-val">🛡️ 100%</span>
+        <span class="mw-lbl">Himoya va Parol</span>
+      </div>
+      <div class="mini-widget" onclick="showView('rateApp')">
+        <span class="mw-val">5.0 ★</span>
+        <span class="mw-lbl">⭐ Baho berish</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" onclick="showView('cyber')">
+        <div>
+          <div class="ios-icon ic-blue">🛡️</div>
+          <h2>Kiberxavfsizlik</h2>
+          <p>APK viruslardan saqlanish, fishingdan himoya, 2FA va kuchli parol yaratish.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('test')">
+        <div>
+          <div class="ios-icon ic-pink">📝</div>
+          <h2>Test bo‘limi (20 ta)</h2>
+          <p>30 daqiqalik 20 ta maxsus kiberxavfsizlik savollari va tezkor natija.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('programs')">
+        <div>
+          <div class="ios-icon ic-indigo">💻</div>
+          <h2>Dasturlar</h2>
+          <p>Android, iOS, Windows tizimlari, HTML, CSS, JS, Python va xavfsiz ilovalar.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('chat')">
+        <div>
+          <div class="ios-icon ic-green">🤖</div>
+          <h2>AI yordamchi</h2>
+          <p>Savollaringni yoz va tezkor aqlli javoblar ol.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('profile')">
+        <div>
+          <div class="ios-icon ic-orange">👤</div>
+          <h2>Mening profilim</h2>
+          <p>Ism-familiyangni kirit, saqla va shaxsiy natijalaringni kuzat.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('rating')">
+        <div>
+          <div class="ios-icon ic-gold">🏆</div>
+          <h2>Reyting</h2>
+          <p>Eng faol foydalanuvchilar va test natijalari jadvali.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('social')">
+        <div>
+          <div class="ios-icon ic-pink">🌐</div>
+          <h2>Ijtimoiy tarmoqlar</h2>
+          <p>Rasmiy Instagram va Telegram sahifalarimizga obuna bo‘ling.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('rateApp')">
+        <div>
+          <div class="ios-icon ic-gold">⭐</div>
+          <h2>Ilovani baholash</h2>
+          <p>5 yulduzli baho bering va fikringizni to‘g‘ridan-to‘g‘ri adminga yuboring.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('settings')">
+        <div>
+          <div class="ios-icon ic-teal">⚙️</div>
+          <h2 data-i18n="settings_title">Sozlamalar</h2>
+          <p data-i18n="settings_desc">FPS rejimi, ekran moslashuvi va interfeys tilini sozlash.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showView('admin')">
+        <div>
+          <div class="ios-icon ic-dark">🔐</div>
+          <h2 data-i18n="admin_title">Admin paneli</h2>
+          <p data-i18n="admin_desc">Boshqaruv tizimi va foydalanuvchilar natijalari nazorati.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. KIBERXAVFSIZLIK BO'LIMI -->
+  <div class="view" id="cyberView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">🛡️ Kiberxavfsizlik</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+
+      <div class="seg-control">
+        <button class="seg-btn active" id="tabCyberLessons" onclick="switchCyberTab('lessons')">🛡️ Nimalardan saqlanish va Tuzatish</button>
+        <button class="seg-btn" id="tabCyberPass" onclick="switchCyberTab('password')">🔑 Kuchli Parol</button>
+      </div>
+
+      <!-- Sub-tab 1: Nimalardan chekinish kerak va Qanday to'g'rilash -->
+      <div id="cyberLessonsPane">
+        <div class="cyber-hero-strip">
+          <h3>🚨 Raqamli xavfsizlik qoidasi</h3>
+          <p>Xakerlar ko‘pincha tizimni emas, insonning ishonuvchanligini buzadi. Quyidagi xavflardan chekinishni va xato yuz berganda darhol tuzatishni o‘rganing.</p>
+        </div>
+
+        <div class="shield-rule-card danger-rule">
+          <div class="rule-head">
+            <div class="rule-badge rb-red">📦</div>
+            <h3>1. Birovlardan kelgan .APK va noma’lum fayllarni ochmang!</h3>
+          </div>
+          <p>Telegram yoki WhatsApp orqali <strong>“To‘y taklifnomasi.apk”</strong>, <strong>“Rasm.apk”</strong>, <strong>“Video_uz.apk”</strong> yoki <strong>“Bank_bonus.exe”</strong> ko‘rinishida kelgan fayllar 100% virus (Trojan) hisoblanadi.</p>
+          <ul>
+            <li><strong>Nima uchun xavfli:</strong> O‘rnatilgan zahoti telefoningizdagi barcha SMS-kodlarni, bank kartalarini va Telegram akkauntingizni o‘g‘irlaydi.</li>
+            <li><strong>Qanday chekinish kerak:</strong> Rasm yoki video hech qachon <code>.apk</code> formatda bo‘lmaydi! Ilovalarni faqat <strong>Google Play</strong> yoki <strong>App Store</strong>dan yuklang.</li>
+          </ul>
+        </div>
+
+        <div class="shield-rule-card danger-rule">
+          <div class="rule-head">
+            <div class="rule-badge rb-amber">🎣</div>
+            <h3>2. Soxta havolalar, sovrinlar va SMS-kodlardan ehtiyot bo‘ling</h3>
+          </div>
+          <p>Firibgarlar “Siz pul yutdingiz”, “Telegram Premium tekin” yoki “Kartangiz bloklandi” deb soxta saytga olib kiradi.</p>
+          <ul>
+            <li><strong>SMS-kod qoidasi:</strong> Telefoningizga kelgan 5-6 xonali tasdiqlash kodini hech kimga (hatto o‘zini bank xodimi yoki do‘stingiz deb tanishtirganga ham) aytmang.</li>
+            <li><strong>Havolani tekshiring:</strong> Asl sayt manzili o‘rniga <code>telegrarn-uz.com</code> kabi o‘xshash domen yozilgan bo‘lsa, darhol yoping.</li>
+          </ul>
+        </div>
+
+        <div class="shield-rule-card fix-rule">
+          <div class="rule-head">
+            <div class="rule-badge rb-green">🛠️</div>
+            <h3>3. Adashib zararli fayl ochib qo‘ysangiz — darhol qanday to‘g'rilash kerak?</h3>
+          </div>
+          <p>Agar shubhali <code>.apk</code> o‘rnatib qo‘ysangiz yoki soxta saytga parol yozsangiz, vahima qilmasdan quyidagi <strong>5 qadamni</strong> bajaring:</p>
+          <ul>
+            <li><strong>1-qadam (Internetni o‘chiring):</strong> Darhol telefonda <strong>Parvoz rejimi (Airplane Mode)</strong> yoki Wi-Fi / Mobil internetni o‘chiring — virus ma’lumot yuborishdan to‘xtaydi.</li>
+            <li><strong>2-qadam (Zararli ilovani o‘chiring):</strong> <em>Sozlamalar → Ilovalar (Apps)</em> bo‘limiga kirib, oxirgi o‘rnatilgan noma’lum ilovani o‘chirib tashlang (o‘chmasa, avval <em>Qurilma administratorlari</em> ruxsatidan olib tashlang).</li>
+            <li><strong>3-qadam (Faol seanslarni yoping):</strong> Telegram → <em>Sozlamalar → Qurilmalar (Devices)</em> bo‘limiga kirib, <strong>“Barcha boshqa seanslarni tugatish”</strong> tugmasini bosing.</li>
+            <li><strong>4-qadam (Parol va 2FA qo‘ying):</strong> Barcha muhim akkauntlar parolini almashtiring va <strong>Ikki bosqichli tekshiruv (bulutli parol / 2FA)</strong> o‘rnating.</li>
+            <li><strong>5-qadam (Karta va Antivirus):</strong> Bank kartangiz ulangan bo‘lsa, bank ilovasidan kartani vaqtincha bloklang va telefonni antivirus bilan tozalang.</li>
+          </ul>
+        </div>
+
+        <div class="shield-rule-card">
+          <div class="rule-head">
+            <div class="rule-badge rb-blue">📶</div>
+            <h3>4. Ochiq Wi-Fi va parollar gigiyenasi</h3>
+          </div>
+          <ul>
+            <li>Kafe, vokzal yoki ko‘chadagi parolsiz ochiq Wi-Fi tarmoqlarida bank ilovalari va shaxsiy kabinetlarga kirmang.</li>
+            <li>Har bir sayt uchun alohida, kamida 12 belgidan iborat murakkab parol ishlating.</li>
+          </ul>
+        </div>
+
+        <button style="width:100%; margin:6px 0 0;" onclick="showView('test')">📝 Bilimingizni 20 savolli Testda sinab ko‘ring →</button>
+      </div>
+
+      <!-- Sub-tab 2: Parol yaratish va tekshirish -->
+      <div id="cyberPassPane" style="display:none">
+        <div class="lesson-card">
+          <h3>🔐 Kuchli parol generatori</h3>
+          <p>Kamida 12–16 belgidan iborat, katta-kichik harflar, raqam va maxsus belgilar qatnashgan parol yarating.</p>
+          <label class="small" for="plen">Parol uzunligi (12–32 belgi)</label>
+          <input id="plen" type="number" min="12" max="32" value="16">
+          <button onclick="makePassword()">⚡ Kuchli parol yaratish</button>
+          <button class="secondary" onclick="copyPassword()">📋 Nusxa olish</button>
+          <div class="output" id="password">Yangi parol shu yerda chiqadi.</div>
+        </div>
+
+        <div class="lesson-card">
+          <h3>🔍 Parol mustahkamligini tekshirish</h3>
+          <p class="small">Parolingiz faqat shu qurilmaning o‘zida tekshiriladi, internetga yuborilmaydi.</p>
+          <input id="checkPassword" type="password" placeholder="Tekshirmoqchi bo‘lgan parolingizni yozing...">
+          <button onclick="checkStrength()">Mustahkamligini tekshirish</button>
+          <div class="output" id="strengthResult">Natija shu yerda ko‘rinadi.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 2.5 ALOHIDA 20 SAVOLLI TEST BO'LIMI -->
+  <div class="view" id="testView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">📝 20 Savolli Test</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+
+      <div class="quiz-rules-pill">
+        <strong>📋 Qoidalar:</strong> Testda aynan <strong>20 ta savol</strong> bor (har safar savollar tartibi almashadi). Jami <strong>30 daqiqa</strong> vaqt beriladi. Bo‘limdan chiqsangiz vaqt to‘xtaydi, qaytsangiz davom etadi.
+      </div>
+      <div class="timerBar" id="timerBarBox">
+        <span>⏳ Vaqt: <strong id="phishingTimer">30:00</strong></span>
+        <span>Savol: <strong id="phishingProgress">1 / 20</strong></span>
+      </div>
+      <div class="progressTrack"><div id="phishingProgressFill"></div></div>
+
+      <div id="questionStage" class="question-stage">
+        <div class="question-card-box">
+          <div class="q-badge-num" id="qBadgeNum">1-SAVOL · 20 TADAN</div>
+          <p id="phishingQuestion" class="questionText"></p>
+        </div>
+        <div id="phishingAnswers" class="answerList"></div>
+      </div>
+
+      <div class="feedback-banner fb-neutral" id="phishingFeedback">
+        <div class="fb-icon-badge" id="fbIconBadge">💡</div>
+        <div class="fb-body">
+          <strong id="fbTitle">Javobni tanlang</strong>
+          <span id="fbDesc">Yuqoridagi variantlardan birini bosing — darhol tahlil ko‘rsatiladi.</span>
+        </div>
+      </div>
+
+      <div class="quizActions">
+        <button class="secondary" onclick="prevPhishing()">← Oldingi</button>
+        <button onclick="nextPhishing()" id="nextQuizBtn">Keyingi →</button>
+      </div>
+      <div class="final-score-card" id="phishingFinal" style="display:none;"></div>
+      <button class="restart-quiz-btn" onclick="restartPhishing()">🔄 Testni qayta boshlash (savollarni aralashtirish)</button>
+    </section>
+  </div>
+
+  <!-- 3. DASTURLAR VA KODLASH BO'LIMI -->
+  <div class="view" id="programsView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">💻 Dasturlar va Texnologiyalar</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+
+      <div class="seg-control">
+        <button class="seg-btn active" id="tabProgOS" onclick="switchProgTab('os')">📱 Tizimlar</button>
+        <button class="seg-btn" id="tabProgCode" onclick="switchProgTab('code')">👨‍💻 Dasturlash</button>
+        <button class="seg-btn" id="tabProgApps" onclick="switchProgTab('apps')">🛡️ Xavfsiz ilovalar</button>
+      </div>
+
+      <div id="progOSPane">
+        <div class="lesson-card">
+          <h3>📱 Android operatsion tizimi</h3>
+          <p>Google tomonidan ishlab chiqilgan dunyodagi eng ommabop mobil tizim. Ochiq kodli (Linux yadrosida), moslashuvchan va turli qurilmalarda ishlaydi. Ilovalarni faqat <strong>Google Play</strong> yoki rasmiy manbalardan o‘rnatish tavsiya etiladi.</p>
+        </div>
+        <div class="lesson-card">
+          <h3>🍏 iOS operatsion tizimi</h3>
+          <p>Apple iPhone qurilmalari uchun yaratilgan yopiq va yuqori xavfsizlikka ega tizim. Silliq animatsiyalar, uzoq muddatli yangilanishlar va <strong>App Store</strong> tekshiruv tizimi bilan ajralib turadi.</p>
+        </div>
+        <div class="lesson-card">
+          <h3>🪟 Windows operatsion tizimi</h3>
+          <p>Microsoft kompaniyasining shaxsiy kompyuter va noutbuklar uchun asosiy tizimi (Windows 10 / 11). Ofis ishlari, dasturlash, video montaj va o‘yinlar uchun keng imkoniyatlar beradi. <strong>Windows Defender</strong> antivirusini doim yoqilgan holda saqlang.</p>
+        </div>
+        <div class="lesson-card">
+          <h3>🐧 Linux va macOS</h3>
+          <p><strong>Linux (Ubuntu, Kali, Debian):</strong> Serverlar va kiberxavfsizlik mutaxassislari uchun eng kuchli bepul tizim.<br><strong>macOS:</strong> Apple MacBook kompyuterlarining tezkor va barqaror operatsion tizimi.</p>
+        </div>
+      </div>
+
+      <div id="progCodePane" style="display:none">
+        <div class="lesson-card">
+          <h3>🌐 HTML — Veb-sahifa skeleti</h3>
+          <p>HTML (HyperText Markup Language) saytning tuzilishini, matnlar, rasmlar va tugmalarni joylashtiradi.</p>
+          <div class="code-snippet">&lt;h1&gt;Salom, Tohirbek AI!&lt;/h1&gt;<br>&lt;button&gt;Boshlash&lt;/button&gt;</div>
+        </div>
+        <div class="lesson-card">
+          <h3>🎨 CSS — Dizayn va go‘zallik</h3>
+          <p>CSS saytga rang, shrift, glassmorphism shaffoflik, animatsiya va telefon ekraniga moslashuvchanlik (Responsive) beradi.</p>
+          <div class="code-snippet">.card { border-radius: 22px; backdrop-filter: blur(20px); }</div>
+        </div>
+        <div class="lesson-card">
+          <h3>⚡ JavaScript — Harakat va mantiq</h3>
+          <p>JavaScript tugmalar bosilganda ishlashini, test hisob-kitoblarini, taymerni va foydalanuvchi bilan jonli muloqotni ta’minlaydi.</p>
+          <div class="code-snippet">function salomBer(ism) { return "Assalomu alaykum, " + ism; }</div>
+        </div>
+        <div class="lesson-card">
+          <h3>🐍 Python — Sun’iy intellekt va avtomatlashtirish</h3>
+          <p>Python o‘rganish uchun eng oson va kuchli til bo‘lib, AI, Telegram botlar, server backend va kiberxavfsizlik skriptlarida keng qo‘llaniladi.</p>
+          <div class="code-snippet">for i in range(3):<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Tohirbek AI ishlamoqda!")</div>
+        </div>
+      </div>
+
+      <div id="progAppsPane" style="display:none">
+        <div class="lesson-card">
+          <h3>⭐ Foydali va kerakli dasturlar</h3>
+          <ul>
+            <li><strong>Bitwarden / KeePass:</strong> Parollarni shifrlangan holda xavfsiz saqlash dasturi.</li>
+            <li><strong>Google Authenticator / 2FAS:</strong> Ikki bosqichli tasdiqlash kodlarini yaratuvchi ilova.</li>
+            <li><strong>VS Code (Visual Studio Code):</strong> HTML, CSS, JS va Python yozish uchun eng yaxshi kod muharriri.</li>
+            <li><strong>CapCut / DaVinci Resolve:</strong> Sifatli video montaj va kontent yaratish dasturlari.</li>
+          </ul>
+        </div>
+        <div class="lesson-card">
+          <h3>🛡️ Ilovalarni xavfsiz o‘rnatish qoidalari</h3>
+          <ul>
+            <li>Noma’lum Telegram kanallaridan kelgan <code>.apk</code> yoki <code>.exe</code> fayllarni tekshirmasdan o‘rnatmang.</li>
+            <li>O‘rnatishdan oldin ilova so‘rayotgan ruxsatlarga qarang (masalan, oddiy fonar ilovasi kontaktlar yoki SMS ruxsatini so‘ramasligi kerak).</li>
+            <li>Shubhali fayllarni o‘rnatishdan oldin <strong>VirusTotal.com</strong> saytida tekshirib ko‘ring.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5. AI YORDAMCHI -->
+  <div class="view" id="chatView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">🤖 AI suhbat oynasi</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <div class="chatlog" id="chat">
+        <div class="msg bot">Assalomu alaykum! Men Tohirbek AI 1.0 yordamchisiman. Kiberxavfsizlik, parol, dasturlash (HTML, Python) yoki ilova haqida savol bering!</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <button class="secondary" style="padding:8px 12px; font-size:12.5px;" onclick="quickAsk('Kuchli parol qanday tuziladi?')">🔑 Kuchli parol</button>
+        <button class="secondary" style="padding:8px 12px; font-size:12.5px;" onclick="quickAsk('Fishing nima?')">🎣 Fishing nima?</button>
+        <button class="secondary" style="padding:8px 12px; font-size:12.5px;" onclick="quickAsk('Python nimaga kerak?')">🐍 Python</button>
+      </div>
+      <input id="question" placeholder="Savolingizni yozing..." autocomplete="off">
+      <button onclick="ask()">Yuborish</button>
+    </section>
+  </div>
+
+  <!-- 6. MENING PROFILIM -->
+  <div class="view" id="profileView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">👤 Mening profilim</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <p class="small">Ism va familiyangizni kiriting. Ma’lumotlar qurilmangizda saqlanadi hamda Admin paneli va Reyting bo‘limida aks etadi.</p>
+      <label class="small" for="profileFirst">Ismingiz</label>
+      <input id="profileFirst" maxlength="40" placeholder="Masalan: Tohirbek">
+      <label class="small" for="profileLast">Familiyangiz</label>
+      <input id="profileLast" maxlength="50" placeholder="Masalan: Ahadov">
+      <button onclick="saveProfile()">💾 Profilni saqlash</button>
+      <div class="output" id="profileStatus">Profil hali saqlanmagan.</div>
+      <div class="lesson-card" style="margin-top:14px;">
+        <h3>ℹ️ Lokal va Server saqlash farqi</h3>
+        <p class="small" style="margin:0;">Hozirgi bitta faylli HTML rejimda profil va test ballaringiz <strong>shu qurilmaning brauzer xotirasida (LocalStorage)</strong> xavfsiz saqlanadi. Sayt internetga (server/ma’lumotlar bazasiga) ulanganda barcha foydalanuvchilar ma’lumotlari yagona bazada sinxronlanadi.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 7. REYTING -->
+  <div class="view" id="ratingView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">🏆 Faollar reytingi</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <p class="small">Kiberxavfsizlik testi (20 savol) natijalari va faollik bo‘yicha reyting jadvali:</p>
+      <div id="ratingList"></div>
+      <p class="small" style="margin-top:12px;">Eslatma: Barcha foydalanuvchilar o‘rtasidagi jonli umumiy reyting server va ma’lumotlar bazasi ulangandan keyin global tarzda ishlaydi.</p>
+    </section>
+  </div>
+
+  <!-- 8. IJTIMOIY TARMOQLAR -->
+  <div class="view" id="socialView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">🌐 Ijtimoiy tarmoqlar</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <p class="small">Yangiliklar, darsliklar va Tohirbek AI keyingi versiyalarini kuzatib borish uchun rasmiy sahifalarimizga obuna bo‘ling:</p>
+
+      <a class="social-link-card" href="https://instagram.com/2_uzb1" target="_blank" rel="noopener noreferrer">
+        <div class="social-left">
+          <div class="ios-icon ic-pink" style="margin:0; width:44px; height:44px;">📸</div>
+          <div>
+            <strong style="display:block; font-size:16px;">Instagram</strong>
+            <span class="small">@2_uzb1 · Rasmiy sahifa</span>
+          </div>
+        </div>
+        <span style="color:var(--blue); font-weight:700;">Ochish ↗</span>
+      </a>
+
+      <a class="social-link-card" href="https://t.me/Uuzb_ed" target="_blank" rel="noopener noreferrer">
+        <div class="social-left">
+          <div class="ios-icon ic-blue" style="margin:0; width:44px; height:44px;">✈️</div>
+          <div>
+            <strong style="display:block; font-size:16px;">Telegram</strong>
+            <span class="small">@Uuzb_ed · Rasmiy kanal / aloqa</span>
+          </div>
+        </div>
+        <span style="color:var(--blue); font-weight:700;">Ochish ↗</span>
+      </a>
+    </section>
+  </div>
+
+  <!-- 9. ADMIN BILAN BOG'LANISH -->
+  <div class="view" id="contactView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">✉️ Admin bilan bog‘lanish</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <p class="small">Taklif, savol yoki xatolik haqida xabar yozing. Shuningdek, to‘g‘ridan-to‘g‘ri Telegram yoki Instagram orqali bog‘lanishingiz mumkin:</p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a href="https://t.me/Uuzb_ed" target="_blank" rel="noopener noreferrer" style="text-decoration:none; flex:1; min-width:140px;">
+          <button style="width:100%; margin:0;">✈️ Telegram (@Uuzb_ed)</button>
+        </a>
+        <a href="https://instagram.com/2_uzb1" target="_blank" rel="noopener noreferrer" style="text-decoration:none; flex:1; min-width:140px;">
+          <button class="secondary" style="width:100%; margin:0;">📸 Instagram (@2_uzb1)</button>
+        </a>
+      </div>
+
+      <label class="small" for="adminMessage">Xabar matni (manzil: <strong>Tohirbekahadov75@gmail.com</strong>)</label>
+      <textarea id="adminMessage" rows="4" placeholder="Admin uchun xabaringizni shu yerga yozing..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="sendMessageToGmail()">✉️ Gmailga yuborish</button>
+        <button class="secondary" onclick="openGmailWebCompose()">🌐 Gmail brauzerda ochish</button>
+        <button class="secondary" onclick="copyMessageForGmail()">📋 Nusxalash</button>
+      </div>
+      <div class="output" id="contactStatus">Xabaringizni yozib <strong>Gmailga yuborish</strong> tugmasini bosing — xabar avtomatik <strong>Tohirbekahadov75@gmail.com</strong> manziliga tayyorlanadi.</div>
+    </section>
+  </div>
+
+  <!-- 9.5 ILOVANI BAHOLASH (5 YULDUZ) -->
+  <div class="view" id="rateAppView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">⭐ Ilovani baholash</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+      <p class="small">Tohirbek AI 1.0 ilovasiga 1 dan 5 gacha yulduz tanlang va nima uchun yoqqani yoki yoqmagani haqida fikringizni yozib to‘g‘ridan-to‘g‘ri adminga yuboring:</p>
+
+      <div class="star-row" id="starRow">
+        <button type="button" class="star-btn" data-star="1" onclick="selectStar(1)">★</button>
+        <button type="button" class="star-btn" data-star="2" onclick="selectStar(2)">★</button>
+        <button type="button" class="star-btn" data-star="3" onclick="selectStar(3)">★</button>
+        <button type="button" class="star-btn" data-star="4" onclick="selectStar(4)">★</button>
+        <button type="button" class="star-btn" data-star="5" onclick="selectStar(5)">★</button>
+      </div>
+      <div style="text-align:center; font-weight:750; color:var(--blue); margin-bottom:10px;" id="starLabel">Yulduzlardan birini tanlang</div>
+
+      <label class="small" for="feedbackReason">Fikringiz (nima uchun yoqdi yoki yoqmadimi?)</label>
+      <textarea id="feedbackReason" rows="4" placeholder="Masalan: Dizayni va kiberxavfsizlik testlari juda yoqdi, yana yangi darslar qo‘shilsa zo‘r bo‘ladi..."></textarea>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="sendRatingToGmail()">✉️ Baho va fikrni Gmailga yuborish</button>
+        <button class="secondary" onclick="openRatingGmailWeb()">🌐 Gmail brauzerda ochish</button>
+      </div>
+      <div class="output" id="ratingSendStatus">Yulduzni tanlab, fikringizni yozing va yuborish tugmasini bosing — xabar avtomatik <strong>Tohirbekahadov75@gmail.com</strong> manziliga tayyorlanadi.</div>
+    </section>
+  </div>
+
+  <!-- 9.8 SOZLAMALAR (FPS & TIL) -->
+  <div class="view" id="settingsView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section" data-i18n="settings_title">⚙️ Sozlamalar</h2>
+        <button class="back-chip" onclick="goBackOneStep()" data-i18n="back_step">← Orqaga</button>
+      </div>
+
+      <div class="lesson-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 style="margin:0;">⚡ FPS va Qurilma moslashuvi</h3>
+          <span class="fps-live-pill" id="liveFpsBadge">FPS: 60</span>
+        </div>
+        <p class="small" style="margin-top:8px;">Telefon yoki kompyuter ekranining imkoniyati va batareya tejash rejimiga qarab ish chastotasini tanlang (15, 20, 45, 60, 90, 120 FPS):</p>
+
+        <div class="fps-grid" id="fpsGrid">
+          <button type="button" class="fps-chip" data-fps="15" onclick="setAppFps(15)">15 FPS</button>
+          <button type="button" class="fps-chip" data-fps="20" onclick="setAppFps(20)">20 FPS</button>
+          <button type="button" class="fps-chip" data-fps="45" onclick="setAppFps(45)">45 FPS</button>
+          <button type="button" class="fps-chip active-fps" data-fps="60" onclick="setAppFps(60)">60 FPS</button>
+          <button type="button" class="fps-chip" data-fps="90" onclick="setAppFps(90)">90 FPS</button>
+          <button type="button" class="fps-chip" data-fps="120" onclick="setAppFps(120)">120 FPS</button>
+        </div>
+
+        <button type="button" class="secondary" onclick="autoDetectDeviceFps()">📱 Qurilmaga mos FPSni avtomatik aniqlash</button>
+        <div class="output" id="fpsStatusBox">Tanlangan rejim: <strong>60 FPS</strong> (Standart silliq rejim).</div>
+      </div>
+
+      <div class="lesson-card">
+        <h3>🌐 Tilni almashtirish</h3>
+        <p class="small">Ilova interfeys tilini tanlang:</p>
+        <label class="small" for="langSelect">Til</label>
+        <select id="langSelect" onchange="setAppLanguage(this.value)">
+          <option value="uz">🇺🇿 O‘zbekcha</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+        <div class="output" id="langStatusBox">Joriy til: <strong>O‘zbekcha</strong>.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 10. ADMIN PANELI -->
+  <div class="view" id="adminView">
+    <section class="tool">
+      <div class="section-header">
+        <h2 class="section">🔐 Admin paneli</h2>
+        <button class="back-chip" onclick="goBackOneStep()">← Orqaga</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="small">Boshqaruv paneliga kirish uchun admin ma’lumotlarini kiriting. <em>Eslatma: haqiqiy veb-sayt ishga tushganda parol tekshiruvi xavfsiz server tomonda (Backend API) amalga oshiriladi va HTML kod ichida ochiq saqlanmaydi.</em></p>
+        <label class="small" for="adminLogin">Login</label>
+        <input id="adminLogin" autocomplete="username" placeholder="Admin loginini kiriting">
+        <label class="small" for="adminPassword">Parol</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin parolini kiriting">
+        <button onclick="adminSignIn()">🔓 Kirish</button>
+        <div class="output" id="adminStatus">Tizimga kirish kutilmoqda.</div>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div class="lesson-card" style="background:linear-gradient(135deg,#e8f3ff,#f4eeff);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">👑 Xush kelibsiz, Admin!</h3>
+            <button class="danger" style="padding:7px 12px; font-size:12.5px; margin:0;" onclick="adminLogout()">Chiqish</button>
+          </div>
+          <p class="small" style="margin-top:6px;">Tohirbek AI 1.0 boshqaruv markazi. Foydalanuvchilar profili va test natijalari ro‘yxati:</p>
+        </div>
+
+        <div id="adminStatsSummary" class="output" style="font-weight:700;"></div>
+        <div id="adminUsersList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Bottom Floating Navigation Dock -->
+<nav class="bottom-bar" aria-label="Pastki tezkor menyu">
+  <button class="tab-item active-tab" data-tab="home" onclick="showView('home')">
+    <span class="t-ico">🏠</span><span>Asosiy</span>
+  </button>
+  <button class="tab-item" data-tab="cyber" onclick="showView('cyber')">
+    <span class="t-ico">🛡️</span><span>Xavfsizlik</span>
+  </button>
+  <button class="tab-item" data-tab="test" onclick="showView('test')">
+    <span class="t-ico">📝</span><span>Test (20)</span>
+  </button>
+  <button class="tab-item" data-tab="programs" onclick="showView('programs')">
+    <span class="t-ico">💻</span><span>Dasturlar</span>
+  </button>
+  <button class="tab-item" data-tab="profile" onclick="showView('profile')">
+    <span class="t-ico">👤</span><span>Profil</span>
+  </button>
+</nav>
+
+<footer>Tohirbek AI · 1.0 Versiya</footer>
+
+<script>
+// --- NAVIGATION & DRAWER ---
+function toggleMenu() {
+  const d = document.getElementById('drawer');
+  const s = document.getElementById('scrim');
+  d.classList.toggle('open');
+  s.classList.toggle('open');
+}
+
+function navTo(name) {
+  showView(name);
+  toggleMenu();
+}
+
+let navHistory = ['home'];
+let isGoingBack = false;
+
+function getCurrentViewName() {
+  const active = document.querySelector('.view.active');
+  if (!active || !active.id.endsWith('View')) return 'home';
+  return active.id.slice(0, -4);
+}
+
+function goBackOneStep() {
+  if (navHistory.length > 1) {
+    navHistory.pop();
+    const prev = navHistory[navHistory.length - 1] || 'home';
+    isGoingBack = true;
+    showView(prev);
+    isGoingBack = false;
+  } else {
+    showView('home');
+  }
+}
+
+function showView(name) {
+  const prevView = getCurrentViewName();
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById(name + 'View');
+  if (target) target.classList.add('active');
+
+  if (!isGoingBack && name !== prevView) {
+    if (name === 'home') {
+      navHistory = ['home'];
+    } else if (navHistory[navHistory.length - 1] !== name) {
+      navHistory.push(name);
+    }
+  }
+
+  document.querySelectorAll('.drawer a').forEach(a => {
+    a.classList.toggle('active-link', a.getAttribute('data-view') === name);
+  });
+  document.querySelectorAll('.tab-item').forEach(btn => {
+    btn.classList.toggle('active-tab', btn.getAttribute('data-tab') === name);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const isTestActive = (name === 'test');
+  if (isTestActive) {
+    if (!phStarted && !phDone) {
+      phStarted = true;
+      startPhishingTimer();
+    } else if (phStarted && !phDone && phClock === null) {
+      resumePhishingTimer();
+    }
+  } else {
+    pausePhishingTimer();
+  }
+
+  if (name === 'rating') renderRating();
+}
+
+// --- SUB-TABS ---
+let currentCyberTab = 'lessons';
+function switchCyberTab(tab) {
+  currentCyberTab = tab;
+  document.getElementById('cyberLessonsPane').style.display = tab === 'lessons' ? 'block' : 'none';
+  document.getElementById('cyberPassPane').style.display = tab === 'password' ? 'block' : 'none';
+
+  document.getElementById('tabCyberLessons').classList.toggle('active', tab === 'lessons');
+  document.getElementById('tabCyberPass').classList.toggle('active', tab === 'password');
+}
+
+function switchProgTab(tab) {
+  document.getElementById('progOSPane').style.display = tab === 'os' ? 'block' : 'none';
+  document.getElementById('progCodePane').style.display = tab === 'code' ? 'block' : 'none';
+  document.getElementById('progAppsPane').style.display = tab === 'apps' ? 'block' : 'none';
+
+  document.getElementById('tabProgOS').classList.toggle('active', tab === 'os');
+  document.getElementById('tabProgCode').classList.toggle('active', tab === 'code');
+  document.getElementById('tabProgApps').classList.toggle('active', tab === 'apps');
+}
+
+// --- AI CHAT ---
+function addMsg(t, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = t;
+  const c = document.getElementById('chat');
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function quickAsk(text) {
+  document.getElementById('question').value = text;
+  ask();
+}
+
+function ask() {
+  const el = document.getElementById('question');
+  const q = el.value.trim();
+  if (!q) return;
+  addMsg(q, 'user');
+  el.value = '';
+  const s = q.toLowerCase();
+  let a = 'Savolingiz qabul qilindi! Kiberxavfsizlik yoki Dasturlar bo‘limlaridan batafsil ma’lumot topishingiz mumkin.';
+
+  if (s.includes('salom') || s.includes('assalom')) {
+    a = 'Va alaykum assalom! Tohirbek AI 1.0 sizga qanday yordam bera oladi?';
+  } else if (s.includes('parol')) {
+    a = 'Kuchli parol kamida 12-16 belgidan iborat bo‘lishi, katta-kichik harflar, raqam va maxsus belgilarni o‘z ichiga olishi kerak. Kiberxavfsizlik -> Parol bo‘limida avtomatik yaratishingiz mumkin!';
+  } else if (s.includes('fishing') || s.includes('firibgar')) {
+    a = 'Fishing — soxta sayt yoki xabar orqali parol va karta kodlarini o‘g‘irlash usuli. Noma’lum havolalarni ochmang va 30 daqiqalik testimizni yechib ko‘ring!';
+  } else if (s.includes('python')) {
+    a = 'Python — sun’iy intellekt, Telegram botlar, veb-serverlar va avtomatlashtirish uchun eng qulay dasturlash tili.';
+  } else if (s.includes('html') || s.includes('css') || s.includes('js')) {
+    a = 'HTML sayt tuzilishini, CSS uning chiroyli dizaynini, JavaScript esa tugmalar va testlarning jonli ishlashini ta’minlaydi.';
+
+  } else if (s.includes('admin') || s.includes('tohirbek')) {
+    a = 'Tohirbek AI muallifi bilan Telegram (@Uuzb_ed) yoki Instagram (@2_uzb1) orqali bog‘lanishingiz mumkin.';
+  }
+  setTimeout(() => addMsg(a, 'bot'), 260);
+}
+document.getElementById('question').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+// --- PASSWORD GENERATOR & CHECKER ---
+let passwordValue = '';
+function makePassword() {
+  const n = Math.max(12, Math.min(32, Number(document.getElementById('plen').value) || 16));
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?';
+  const random = new Uint32Array(n);
+  crypto.getRandomValues(random);
+  passwordValue = Array.from(random, v => chars[v % chars.length]).join('');
+  document.getElementById('password').textContent = passwordValue;
+}
+
+async function copyPassword() {
+  if (!passwordValue) {
+    alert('Avval yangi parol yarating.');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(passwordValue);
+    alert('Parol nusxalandi! Uni xavfsiz joyda saqlang.');
+  } catch (e) {
+    alert('Nusxa olish ishlamadi. Parolni belgilab nusxa oling.');
+  }
+}
+
+function checkStrength() {
+  const p = document.getElementById('checkPassword').value;
+  const out = document.getElementById('strengthResult');
+  if (!p) {
+    out.textContent = 'Avval tekshirmoqchi bo‘lgan parolingizni yozing.';
+    return;
+  }
+  let pool = 0;
+  if (/[a-z]/.test(p)) pool += 26;
+  if (/[A-Z]/.test(p)) pool += 26;
+  if (/[0-9]/.test(p)) pool += 10;
+  if (/[^A-Za-z0-9]/.test(p)) pool += 30;
+  const entropy = p.length * Math.log2(Math.max(pool, 1));
+  let level = 'Kuchsiz 🔴';
+  if (p.length >= 8 && entropy >= 45) level = 'O‘rtacha 🟡';
+  if (p.length >= 12 && entropy >= 70) level = 'Kuchli 🟢';
+  if (p.length >= 16 && entropy >= 95) level = 'Juda kuchli 🛡️';
+
+  const years = Math.pow(2, Math.min(entropy, 1020)) / (1e10 * 60 * 60 * 24 * 365);
+  let estimate;
+  if (years < 1 / 31536000) estimate = '1 soniyadan kam';
+  else if (years < 1) estimate = '1 yildan kam';
+  else if (years > 1e12) estimate = 'trillion yildan ortiq';
+  else estimate = Math.round(years).toLocaleString('uz-UZ') + ' yil';
+
+  out.textContent = `Daraja: ${level} | Uzunlik: ${p.length} belgi | Taxminiy buzish vaqti: ${estimate} (nazariy hisob).`;
+}
+
+// --- 18-QUESTION SHUFFLED CYBERSECURITY TEST (30 MIN TIMER) ---
+const basePhishingQs = [
+  { q: 'Bankdan kelgandek ko‘ringan xabar parolingizni so‘rasa nima qilasiz?', a: ['Parolni yuboraman', 'Rasmiy ilova yoki ishonch telefoni orqali tekshiraman', 'Xabarni do‘stlarga jo‘nataman'], c: 1, e: 'Banklar hech qachon chat yoki SMS orqali parolingizni so‘ramaydi.' },
+  { q: 'Xabarda “Hisobingiz 5 daqiqada yopiladi” deb havola berilgan. Bu nimadan darak?', a: ['Shoshiltirish orqali aldash (fishing)', 'Albatta rasmiy xabar', 'Telefon tizimi yangilanishi'], c: 0, e: 'Shoshiltirish va qo‘rqitish fishing hujumlarining asosiy belgisidir.' },
+  { q: 'Elektron pochta jo‘natuvchisini qanday tekshirish kerak?', a: ['Faqat ko‘rinadigan ismiga qarash', 'To‘liq elektron manzil va domenni tekshirish', 'Chiroyli logotipga ishonish'], c: 1, e: 'Firibgarlar mashhur brend logotipidan foydalanishi mumkin, domen manzilini tekshiring.' },
+  { q: 'Notanish manba sovrin yutganingizni aytib, karta ma’lumotini so‘radi. Nima qilasiz?', a: ['Karta raqamini yuboraman', 'Havolani ochib ko‘raman', 'Ishonmayman va xabarni o‘chiraman'], c: 2, e: 'Kutilmagan sovrin va karta ma’lumoti so‘ralishi firibgarlik belgisidir.' },
+  { q: 'Havolaning haqiqiy manzilini bosmasdan ko‘rish nima uchun kerak?', a: ['Qaysi saytga olib borishini tekshirish uchun', 'Internetni tezlatish uchun', 'Batareyani tejash uchun'], c: 0, e: 'Yozilgan matn boshqa, haqiqiy havola manzili esa zararli sayt bo‘lishi mumkin.' },
+  { q: 'Yaqin do‘stingizdan kutilmagan pul so‘rovli xabar keldi. Eng to‘g‘ri yo‘l?', a: ['Darhol pul o‘tkazish', 'Telefon qo‘ng‘irog‘i orqali do‘stingizning o‘zidan so‘rash', 'Xabarni guruhlarga tarqatish'], c: 1, e: 'Do‘stingizning akkaunti buzilgan bo‘lishi mumkin, qo‘ng‘iroq qilib aniqlang.' },
+  { q: 'Quyidagilardan qaysi biri fishing belgisi hisoblanadi?', a: ['Kutilmagan shubhali fayl yoki havola', 'O‘zingiz kirgan rasmiy sozlamalar', 'Rasmiy do‘kondan yangilanish'], c: 0, e: 'Kutilmagan fayl va noma’lum havolalarni aslo ochmang.' },
+  { q: 'Sayt manzilida bitta harf o‘zgargan (masalan, g00gle.com). Nima qilasiz?', a: ['Baribir parol kiritaman', 'Darhol sahifani yopaman', 'Do‘stlarimga yuboraman'], c: 1, e: 'O‘xshash domenlar (typosquatting) parol o‘g‘irlash uchun yaratiladi.' },
+  { q: 'Ikki bosqichli tasdiqlash (2FA) kodi kutilmaganda SMS bo‘lib keldi. Nima qilasiz?', a: ['Hech kimga bermayman va parolimni yangilayman', 'So‘ragan odamga aytaman', 'Skrinshot qilib joylayman'], c: 0, e: 'Kutilmagan kod kimdir akkauntingizga kirishga urinayotganini bildiradi.' },
+  { q: 'Ko‘chada yoki noma’lum varaqada turgan QR-kodni skanerlash xavflimi?', a: ['Yo‘q, QR-kod har doim xavfsiz', 'Ha, zararli saytga olib borishi mumkin', 'Faqat tunda xavfli'], c: 1, e: 'QR-kod ortida fishing sayt yoki zararli fayl havolasi yashiringan bo‘lishi mumkin.' },
+  { q: '“Hisobni tasdiqlash” uchun noma’lum .APK ilova o‘rnatish so‘raldi. Nima qilasiz?', a: ['O‘rnataman', 'Rad etaman, faqat rasmiy do‘kondan foydalanaman', 'Antivirusni o‘chiraman'], c: 1, e: 'Noma’lum APK fayllar telefoningizni to‘liq nazoratga oluvchi virus bo‘lishi mumkin.' },
+  { q: 'Sayt manzilida qulfcha (HTTPS) belgisi bo‘lsa, u 100% halol saytmi?', a: ['Ha, har doim ishonchli', 'Yo‘q, HTTPS faqat ulanishni shifrlaydi, domenni ham tekshirish kerak', 'Faqat kompyuterda'], c: 1, e: 'Firibgar saytlar ham bepul SSL sertifikat (qulfcha) olishi mumkin.' },
+  { q: 'Soxta sahifaga adashib parolingizni kiritib qo‘ydingiz. Birinchi qadam nima?', a: ['Hech narsa qilmaslik', 'Rasmiy saytga kirib darhol parolni o‘zgartirish va 2FA yoqish', 'Kutib turish'], c: 1, e: 'Tezkorlik bilan parolni almashtirish va faol seanslarni tugatish kerak.' },
+  { q: 'Ochiq (parolsiz) kafe Wi-Fi tarmog‘ida nima qilish tavsiya etilmaydi?', a: ['Ob-havoni ko‘rish', 'Bank ilovalariga kirish va parol terish', 'Yangiliklar o‘qish'], c: 1, e: 'Ochiq Wi-Fi tarmog‘ida ma’lumotlar ushlab qolinishi (MITM hujumi) mumkin.' },
+  { q: 'Kuchli parol qanday xususiyatlarga ega bo‘lishi kerak?', a: ['Tug‘ilgan yil va ism', 'Kamida 12 belgi, katta-kichik harf, raqam va belgilar', '123456789'], c: 1, e: 'Murakkab va uzun parollarni buzish uchun juda ko‘p vaqt talab etiladi.' },
+  { q: 'Bir xil parolni barcha saytlarda ishlatishning zarari nimada?', a: ['Hech qanday zarari yo‘q', 'Bitta sayt buzilsa, qolgan barcha akkauntlaringiz ham xavf ostida qoladi', 'Internet sekinlashadi'], c: 1, e: 'Har bir muhim xizmat uchun alohida parol ishlatish shart.' },
+  { q: 'O‘zini “texnik yordam” deb tanishtirgan shaxs masofadan boshqaruv dasturini o‘rnatishni so‘radi. Nima qilasiz?', a: ['Darhol o‘rnataman', 'Rad etaman va rasmiy tashkilotga o‘zim qo‘ng‘iroq qilaman', 'Kodni aytaman'], c: 1, e: 'Masofaviy kirish dasturlari orqali firibgarlar telefon yoki kompyuteringizni boshqaradi.' },
+  { q: 'Kiberxavfsizlikning eng muhim oltin qoidasi qaysi?', a: ['Hamma xabarga ishonish', 'Shubha qilish, manbani tekshirish va shaxsiy kodlarni hech kimga bermaslik', 'Parolni qog‘ozga yozib hammaga ko‘rsatish'], c: 1, e: 'Ehtiyotkorlik va tekshirish — eng kuchli himoya vositasidir.' },
+  { q: 'Brauzerda parollarni saqlashda nima qilish xavfsizroq?', a: ['Qurilmani qulfsiz qoldirish', 'Qurilmaga kuchli PIN/parol yoki biometrik himoya qo‘yish', 'Hamma parolni bitta oddiy so‘z qilish'], c: 1, e: 'Qurilma qulfi mustahkam bo‘lsa, boshqalar telefoningizga kira olmaydi.' },
+  { q: 'Shaxsiy rasmlar yoki pasport nusxasini ijtimoiy tarmoqlarda qanday saqlash kerak?', a: ['Hamma ko‘ra oladigan qilib joylash', 'Begonalar ko‘ra olmaydigan maxfiy/shifrlangan joyda saqlash', 'Har kimga yuborish'], c: 1, e: 'Shaxsiy hujjat va rasmlar maxfiyligi sizning xavfsizligingizni saqlaydi.' }
+];
+
+let phishingQs = [];
+let phIndex = 0;
+let phAnswers = {};
+let phSeconds = 1800; // 30 minutes
+let phClock = null;
+let phDone = false;
+let phStarted = false;
+
+function shuffleQuestions() {
+  const copy = basePhishingQs.map(item => ({ ...item }));
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  phishingQs = copy;
+}
+
+function fmtTime(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function updatePhishingTimer() {
+  const timerEl = document.getElementById('phishingTimer');
+  const bar = document.getElementById('timerBarBox');
+  timerEl.textContent = fmtTime(phSeconds);
+  bar.classList.toggle('warning', phSeconds <= 300);
+  if (phSeconds <= 0) finishPhishing(true);
+}
+
+function pausePhishingTimer() {
+  if (phClock) {
+    clearInterval(phClock);
+    phClock = null;
+  }
+}
+
+function resumePhishingTimer() {
+  if (phClock || phDone || !phStarted) return;
+  phClock = setInterval(() => {
+    if (phDone) return;
+    phSeconds = Math.max(0, phSeconds - 1);
+    updatePhishingTimer();
+  }, 1000);
+}
+
+function startPhishingTimer() {
+  pausePhishingTimer();
+  phSeconds = 1800;
+  phDone = false;
+  phStarted = true;
+  document.getElementById('phishingFinal').style.display = 'none';
+  updatePhishingTimer();
+  resumePhishingTimer();
+}
+
+function renderPhishing() {
+  if (!phishingQs.length) shuffleQuestions();
+  const q = phishingQs[phIndex];
+  const letters = ['A', 'B', 'C', 'D'];
+  const chosen = phAnswers[phIndex];
+  const answered = chosen !== undefined;
+
+  document.getElementById('qBadgeNum').textContent = `${phIndex + 1}-SAVOL · 20 TADAN`;
+  document.getElementById('phishingQuestion').textContent = q.q;
+  document.getElementById('phishingProgress').textContent = (phIndex + 1) + ' / ' + phishingQs.length;
+  document.getElementById('phishingProgressFill').style.width = (((phIndex + 1) / phishingQs.length) * 100) + '%';
+
+  const nextBtn = document.getElementById('nextQuizBtn');
+  if (nextBtn) {
+    nextBtn.textContent = (phIndex === phishingQs.length - 1) ? 'Yakunlash ✓' : 'Keyingi →';
+  }
+
+  document.getElementById('phishingAnswers').innerHTML = q.a.map((ans, i) => {
+    let cls = 'ans-option';
+    let icon = '';
+    if (answered) {
+      if (i === q.c) {
+        cls += ' ans-correct';
+        icon = '✓';
+      } else if (i === chosen && chosen !== q.c) {
+        cls += ' ans-wrong';
+        icon = '✕';
+      }
+    }
+    return `
+      <button type="button" class="${cls}" onclick="selectPhishing(${i})">
+        <span class="ans-left">
+          <span class="ans-letter">${letters[i] || (i + 1)}</span>
+          <span>${ans}</span>
+        </span>
+        <span class="ans-status-ico">${icon}</span>
+      </button>
+    `;
+  }).join('');
+
+  const fbBox = document.getElementById('phishingFeedback');
+  const fbIco = document.getElementById('fbIconBadge');
+  const fbTitle = document.getElementById('fbTitle');
+  const fbDesc = document.getElementById('fbDesc');
+
+  if (!answered) {
+    fbBox.className = 'feedback-banner fb-neutral';
+    fbIco.textContent = '💡';
+    fbTitle.textContent = 'Javobni tanlang';
+    fbDesc.textContent = 'Yuqoridagi variantlardan birini bosing — darhol tahlil ko‘rsatiladi.';
+  } else {
+    const ok = chosen === q.c;
+    fbBox.className = 'feedback-banner ' + (ok ? 'fb-correct' : 'fb-wrong');
+    fbIco.textContent = ok ? '✓' : '✕';
+    fbTitle.textContent = ok ? 'Barakalla! To‘g‘ri javob' : 'Noto‘g‘ri javob tanlandi';
+    fbDesc.textContent = q.e;
+  }
+}
+
+function animateQuestionStage() {
+  const stage = document.getElementById('questionStage');
+  if (!stage) return;
+  stage.classList.remove('question-stage');
+  void stage.offsetWidth;
+  stage.classList.add('question-stage');
+}
+
+function selectPhishing(i) {
+  if (phDone) return;
+  phAnswers[phIndex] = i;
+  renderPhishing();
+}
+
+function nextPhishing() {
+  if (phDone) return;
+  if (phIndex < phishingQs.length - 1) {
+    phIndex++;
+    animateQuestionStage();
+    renderPhishing();
+  } else {
+    finishPhishing(false);
+  }
+}
+
+function prevPhishing() {
+  if (phDone) return;
+  if (phIndex > 0) {
+    phIndex--;
+    animateQuestionStage();
+    renderPhishing();
+  }
+}
+
+function finishPhishing(timeout) {
+  if (phDone) return;
+  phDone = true;
+  pausePhishingTimer();
+  const score = phishingQs.reduce((n, q, i) => n + (phAnswers[i] === q.c ? 1 : 0), 0);
+  const percent = Math.round((score / phishingQs.length) * 100);
+  const box = document.getElementById('phishingFinal');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="font-size:13px; opacity:0.85; font-weight:700;">${timeout ? '⏰ VAQT TUGADI' : '🏆 TEST YAKUNLANDI'}</div>
+    <div class="final-pct">${percent}%</div>
+    <div style="font-size:15px; font-weight:700;">100% dan ${percent}% to‘g‘ri ishladingiz (${score} / ${phishingQs.length} savol)</div>
+  `;
+  const fbBox = document.getElementById('phishingFeedback');
+  fbBox.className = 'feedback-banner fb-correct';
+  document.getElementById('fbIconBadge').textContent = '🏆';
+  document.getElementById('fbTitle').textContent = 'Natija saqlandi!';
+  document.getElementById('fbDesc').textContent = 'Ballingiz reyting va shaxsiy profil tizimiga yozildi.';
+  document.getElementById('phishingAnswers').innerHTML = '';
+
+  saveUserScore(score, phishingQs.length);
+}
+
+function restartPhishing() {
+  phIndex = 0;
+  phAnswers = {};
+  phDone = false;
+  shuffleQuestions();
+  startPhishingTimer();
+  renderPhishing();
+}
+
+// --- PROFILE, RATING & ADMIN STORAGE ---
+const PROFILE_KEY = 'tohirbekAI_1_0_profile';
+const USERS_DB_KEY = 'tohirbekAI_1_0_users';
+
+function getUsersList() {
+  try {
+    const list = JSON.parse(localStorage.getItem(USERS_DB_KEY) || 'null');
+    if (Array.isArray(list)) return list;
+  } catch (e) {}
+  return [];
+}
+
+function saveUsersList(list) {
+  localStorage.setItem(USERS_DB_KEY, JSON.stringify(list));
+}
+
+function readLocalProfile() {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveProfile() {
+  const first = document.getElementById('profileFirst').value.trim();
+  const last = document.getElementById('profileLast').value.trim();
+  const status = document.getElementById('profileStatus');
+
+  if (!first || !last) {
+    status.textContent = '⚠️ Iltimos, ism va familiyangizni to‘liq kiriting.';
+    return;
+  }
+
+  const existing = readLocalProfile();
+  const score = existing && typeof existing.score === 'number' ? existing.score : 0;
+  const userObj = {
+    id: existing?.id || 'user_' + Date.now(),
+    first,
+    last,
+    score,
+    total: 20,
+    updated: new Date().toLocaleDateString('uz-UZ')
+  };
+
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(userObj));
+  document.getElementById('heroUserName').textContent = first;
+
+  const list = getUsersList();
+  const idx = list.findIndex(u => u.id === userObj.id || (u.first.toLowerCase() === first.toLowerCase() && u.last.toLowerCase() === last.toLowerCase()));
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...userObj };
+  } else {
+    list.push(userObj);
+  }
+  saveUsersList(list);
+
+  status.textContent = `✅ Profil saqlandi: ${first} ${last}. Reyting va Admin ro‘yxatiga qo‘shildi.`;
+  renderRating();
+  if (isAdminLoggedIn) renderAdminUsers();
+}
+
+function saveUserScore(score, total) {
+  const u = readLocalProfile();
+  if (!u) return;
+  const pct = Math.round((score / total) * 100);
+  if (score >= (u.score || 0)) {
+    u.score = score;
+    u.total = total;
+    u.percent = pct;
+    u.updated = new Date().toLocaleDateString('uz-UZ');
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(u));
+
+    const list = getUsersList();
+    const idx = list.findIndex(item => item.id === u.id);
+    if (idx >= 0) {
+      list[idx] = u;
+    } else {
+      list.push(u);
+    }
+    saveUsersList(list);
+    renderRating();
+    if (isAdminLoggedIn) renderAdminUsers();
+  }
+}
+
+function renderRating() {
+  const box = document.getElementById('ratingList');
+  if (!box) return;
+  const list = getUsersList().slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  const current = readLocalProfile();
+
+  if (!list.length) {
+    box.innerHTML = '<div class="output">Hozircha reytingda foydalanuvchilar yo‘q. Profil kiriting va testni yeching!</div>';
+    return;
+  }
+  box.innerHTML = list.map((u, idx) => {
+    const isMe = current && current.id === u.id;
+    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
+    return `
+      <div class="rank-item" style="${isMe ? 'border-color:#007aff; background:#eef5ff;' : ''}">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="rank-badge">${medal}</div>
+          <div>
+            <strong style="font-size:14.5px;">${u.first} ${u.last} ${isMe ? '(Siz)' : ''}</strong>
+            <div class="small">Sana: ${u.updated || 'Yangi'}</div>
+          </div>
+        </div>
+        <div style="font-weight:800; color:#007aff;">${typeof u.percent === 'number' ? u.percent : Math.round(((u.score || 0) / (u.total || 20)) * 100)}% to‘g‘ri (${u.score || 0}/${u.total || 20})</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// --- VISIT & SESSION TRACKING ---
+const VISITS_KEY = 'tohirbekAI_1_0_visits';
+const SESSION_MARKED_KEY = 'tohirbekAI_1_0_session_counted';
+
+function getVisitStats() {
+  try {
+    const data = JSON.parse(localStorage.getItem(VISITS_KEY) || 'null');
+    if (data && typeof data.totalVisits === 'number') return data;
+  } catch (e) {}
+  return {
+    totalVisits: 1,
+    uniqueSessions: 1,
+    lastVisit: new Date().toLocaleString('uz-UZ')
+  };
+}
+
+function recordVisitOncePerSession() {
+  const stats = getVisitStats();
+  const nowStr = new Date().toLocaleString('uz-UZ');
+  if (!sessionStorage.getItem(SESSION_MARKED_KEY)) {
+    sessionStorage.setItem(SESSION_MARKED_KEY, '1');
+    stats.totalVisits = (stats.totalVisits || 0) + 1;
+    stats.uniqueSessions = (stats.uniqueSessions || 0) + 1;
+  }
+  stats.lastVisit = nowStr;
+  localStorage.setItem(VISITS_KEY, JSON.stringify(stats));
+  return stats;
+}
+
+// --- ADMIN PANEL ---
+let isAdminLoggedIn = false;
+const ADMIN_USER_HASH = '6fd54daabfbcd16e3c780e95a9dbf9a4bf0c98f5811dfe57479483a38ed3c8c0';
+const ADMIN_PASS_HASH = 'ef63bbf363e666cf6142edced50489ddc38d85ec543a3aa1267d6bb015c7200b';
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function adminSignIn() {
+  const login = document.getElementById('adminLogin').value.trim();
+  const pass = document.getElementById('adminPassword').value;
+  const status = document.getElementById('adminStatus');
+
+  if (!login || !pass) {
+    status.textContent = '⚠️ Login va parolni kiriting.';
+    return;
+  }
+
+  const lHash = await sha256Hex(login.toLowerCase());
+  const pHash = await sha256Hex(pass);
+
+  if (lHash === ADMIN_USER_HASH && pHash === ADMIN_PASS_HASH) {
+    isAdminLoggedIn = true;
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    document.getElementById('adminPassword').value = '';
+    renderAdminUsers();
+  } else {
+    status.textContent = '❌ Login yoki parol noto‘g‘ri! Qaytadan urinib ko‘ring.';
+  }
+}
+
+function adminLogout() {
+  isAdminLoggedIn = false;
+  document.getElementById('adminDashboard').style.display = 'none';
+  document.getElementById('adminLoginBox').style.display = 'block';
+  document.getElementById('adminStatus').textContent = 'Tizimdan chiqildi.';
+}
+
+function renderAdminUsers() {
+  const list = getUsersList();
+  const stats = getVisitStats();
+  const summary = document.getElementById('adminStatsSummary');
+  const container = document.getElementById('adminUsersList');
+  const lastVisitText = stats.lastVisit ? stats.lastVisit : '—';
+  summary.innerHTML = `
+    👥 Kirganlar / seanslar soni: <strong>${stats.uniqueSessions} ta</strong><br>
+    📊 Profillar soni: <strong>${list.length} ta</strong> · Oxirgi kirish: <strong>${lastVisitText}</strong>
+  `;
+
+  if (!list.length) {
+    container.innerHTML = '<div class="output">Hozircha ro‘yxatdan o‘tgan foydalanuvchilar yo‘q.</div>';
+    return;
+  }
+  container.innerHTML = list.map((u, idx) => `
+    <div class="rank-item">
+      <div>
+        <strong>${idx + 1}. ${u.first} ${u.last}</strong>
+        <div class="small">Oxirgi faollik: ${u.updated || '—'}</div>
+      </div>
+      <div style="font-weight:750; color:#5856d6;">100% dan ${typeof u.percent === 'number' ? u.percent : Math.round(((u.score || 0) / (u.total || 20)) * 100)}% to‘g‘ri (${u.score || 0}/${u.total || 20})</div>
+    </div>
+  `).join('');
+}
+
+// --- CONTACT ADMIN ---
+const ADMIN_GMAIL = 'Tohirbekahadov75@gmail.com';
+
+function buildMailPayload() {
+  const msg = document.getElementById('adminMessage').value.trim();
+  if (!msg) return null;
+  const u = readLocalProfile();
+  const sender = u ? `${u.first} ${u.last}` : 'Mehmon foydalanuvchi';
+  const subjectRaw = `Tohirbek AI 1.0 — Xabar (${sender})`;
+  const subject = encodeURIComponent(subjectRaw);
+  const bodyText = `Yuboruvchi: ${sender}\n\nXabar:\n${msg}`;
+  const body = encodeURIComponent(bodyText);
+  const mailtoUrl = `mailto:${ADMIN_GMAIL}?subject=${subject}&body=${body}`;
+  const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ADMIN_GMAIL)}&su=${subject}&body=${body}`;
+  return { msg, sender, bodyText, mailtoUrl, gmailWebUrl };
+}
+
+function sendMessageToGmail() {
+  const status = document.getElementById('contactStatus');
+  const payload = buildMailPayload();
+  if (!payload) {
+    status.textContent = '⚠️ Avval xabar matnini yozing.';
+    return;
+  }
+  window.location.href = payload.mailtoUrl;
+  status.innerHTML = `✅ <strong>${ADMIN_GMAIL}</strong> manziliga xabar tayyorlandi va pochta ilovasi ochildi. Agar ilova ochilmasa, <strong>Gmail brauzerda ochish</strong> tugmasini bosing.`;
+}
+
+function openGmailWebCompose() {
+  const status = document.getElementById('contactStatus');
+  const payload = buildMailPayload();
+  if (!payload) {
+    status.textContent = '⚠️ Avval xabar matnini yozing.';
+    return;
+  }
+  window.open(payload.gmailWebUrl, '_blank', 'noopener,noreferrer');
+  status.innerHTML = `🌐 Gmail veb-oynasi ochildi. Qabul qiluvchi: <strong>${ADMIN_GMAIL}</strong> — faqat "Yuborish" tugmasini bosing.`;
+}
+
+async function copyMessageForGmail() {
+  const status = document.getElementById('contactStatus');
+  const payload = buildMailPayload();
+  if (!payload) {
+    status.textContent = '⚠️ Avval xabar matnini yozing.';
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(payload.bodyText);
+    status.innerHTML = `📋 Nusxalandi! Gmailga kirib, <strong>${ADMIN_GMAIL}</strong> manziliga yuborishingiz mumkin.`;
+  } catch (e) {
+    status.innerHTML = `Manzil: <strong>${ADMIN_GMAIL}</strong><br>Matn: <em>${payload.msg}</em>`;
+  }
+}
+
+
+// --- 5-STAR APP RATING TO GMAIL ---
+let selectedStars = 0;
+const starDescriptions = {
+  1: '1 yulduz ⭐ — Juda yomon / Kamchiliklar ko‘p',
+  2: '2 yulduz ⭐⭐ — Qoniqarsiz / Yaxshilash kerak',
+  3: '3 yulduz ⭐⭐⭐ — O‘rtacha / Yaxshi',
+  4: '4 yulduz ⭐⭐⭐⭐ — Juda yaxshi / Yoqdi',
+  5: '5 yulduz ⭐⭐⭐⭐⭐ — A’lo darajada / Juda zo‘r!'
+};
+
+function selectStar(n) {
+  selectedStars = n;
+  document.querySelectorAll('#starRow .star-btn').forEach(btn => {
+    const val = Number(btn.getAttribute('data-star'));
+    btn.classList.toggle('active-star', val <= n);
+  });
+  document.getElementById('starLabel').textContent = starDescriptions[n] || '';
+}
+
+function buildRatingPayload() {
+  const reason = document.getElementById('feedbackReason').value.trim();
+  if (!selectedStars) return { error: '⚠️ Avval 1 dan 5 gacha yulduzlardan birini tanlang.' };
+  if (!reason) return { error: '⚠️ Nima uchun yoqqani yoki yoqmagani haqida fikringizni yozing.' };
+
+  const u = readLocalProfile();
+  const sender = u ? `${u.first} ${u.last}` : 'Mehmon foydalanuvchi';
+  const starsVisual = '★'.repeat(selectedStars) + '☆'.repeat(5 - selectedStars);
+  const subjectRaw = `Tohirbek AI 1.0 — Ilova bahosi: ${selectedStars}/5 yulduz (${sender})`;
+  const bodyText = `Foydalanuvchi: ${sender}\nBaho: ${selectedStars} / 5 (${starsVisual})\nIzoh: ${starDescriptions[selectedStars]}\n\nFikr va sababi:\n${reason}`;
+  const subject = encodeURIComponent(subjectRaw);
+  const body = encodeURIComponent(bodyText);
+  const mailtoUrl = `mailto:${ADMIN_GMAIL}?subject=${subject}&body=${body}`;
+  const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ADMIN_GMAIL)}&su=${subject}&body=${body}`;
+  return { mailtoUrl, gmailWebUrl };
+}
+
+function sendRatingToGmail() {
+  const status = document.getElementById('ratingSendStatus');
+  const res = buildRatingPayload();
+  if (res.error) {
+    status.textContent = res.error;
+    return;
+  }
+  window.location.href = res.mailtoUrl;
+  status.innerHTML = `✅ ${selectedStars}/5 yulduzli baho va fikringiz <strong>${ADMIN_GMAIL}</strong> manziliga tayyorlandi va Gmail ilovasi ochildi!`;
+}
+
+function openRatingGmailWeb() {
+  const status = document.getElementById('ratingSendStatus');
+  const res = buildRatingPayload();
+  if (res.error) {
+    status.textContent = res.error;
+    return;
+  }
+  window.open(res.gmailWebUrl, '_blank', 'noopener,noreferrer');
+  status.innerHTML = `🌐 Gmail veb-oynasi ochildi. Qabul qiluvchi: <strong>${ADMIN_GMAIL}</strong> — faqat "Yuborish" tugmasini bosing.`;
+}
+
+
+// --- FPS ENGINE & DEVICE ADAPTATION ---
+const FPS_STORAGE_KEY = 'tohirbekAI_1_0_fps';
+const LANG_STORAGE_KEY = 'tohirbekAI_1_0_lang';
+let targetFps = 60;
+let rafId = null;
+let lastFrameTime = 0;
+let measuredFrames = 0;
+let measuredStart = performance.now();
+
+const fpsNotes = {
+  15: '15 FPS — Maksimal batareya tejash rejimi (kuchsiz qurilmalar uchun).',
+  20: '20 FPS — Kam quvvat sarfi rejimi.',
+  45: '45 FPS — Muvozanatli silliq rejim.',
+  60: '60 FPS — Standart silliq ekran rejimi.',
+  90: '90 FPS — Yuqori chastotali silliq rejim.',
+  120: '120 FPS — Ultra silliq ProMotion darajasi.'
+};
+
+function applyFpsAnimationPace(fps) {
+  const root = document.documentElement;
+  if (fps <= 20) {
+    root.style.setProperty('--view-anim-dur', '0.18s');
+    document.querySelectorAll('.blob').forEach(b => b.style.animationPlayState = 'paused');
+  } else if (fps <= 45) {
+    root.style.setProperty('--view-anim-dur', '0.28s');
+    document.querySelectorAll('.blob').forEach(b => b.style.animationPlayState = 'running');
+  } else {
+    root.style.setProperty('--view-anim-dur', '0.42s');
+    document.querySelectorAll('.blob').forEach(b => b.style.animationPlayState = 'running');
+  }
+  const viewStyle = document.getElementById('dynamicFpsStyle') || document.createElement('style');
+  viewStyle.id = 'dynamicFpsStyle';
+  const dur = fps <= 20 ? '0.14s' : fps <= 45 ? '0.20s' : fps >= 90 ? '0.20s' : '0.24s';
+  viewStyle.textContent = `.view { animation-duration: ${dur} !important; }`;
+  if (!viewStyle.parentNode) document.head.appendChild(viewStyle);
+}
+
+function setAppFps(fps) {
+  const allowed = [15, 20, 45, 60, 90, 120];
+  targetFps = allowed.includes(Number(fps)) ? Number(fps) : 60;
+  localStorage.setItem(FPS_STORAGE_KEY, String(targetFps));
+
+  document.querySelectorAll('#fpsGrid .fps-chip').forEach(btn => {
+    btn.classList.toggle('active-fps', Number(btn.getAttribute('data-fps')) === targetFps);
+  });
+
+  applyFpsAnimationPace(targetFps);
+  const status = document.getElementById('fpsStatusBox');
+  if (status) {
+    status.innerHTML = `Tanlangan rejim: <strong>${targetFps} FPS</strong> — ${fpsNotes[targetFps] || ''}`;
+  }
+  const badge = document.getElementById('liveFpsBadge');
+  if (badge) badge.textContent = `FPS: ${targetFps}`;
+}
+
+function autoDetectDeviceFps() {
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4;
+  let suggested = 60;
+  if (cores <= 2 || mem <= 2) suggested = 20;
+  else if (cores <= 4 && mem <= 4) suggested = 45;
+  else if (cores >= 8 && mem >= 6) suggested = 120;
+  else if (cores >= 6) suggested = 90;
+
+  setAppFps(suggested);
+  const status = document.getElementById('fpsStatusBox');
+  if (status) {
+    status.innerHTML = `📱 Qurilma tahlili asosida <strong>${suggested} FPS</strong> tanlandi (CPU: ${cores} yadro, RAM: ~${mem} GB).`;
+  }
+}
+
+function fpsLoop(now) {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(fpsLoop);
+
+  const interval = 1000 / targetFps;
+  if (now - lastFrameTime < interval * 0.92) return;
+  lastFrameTime = now;
+
+  measuredFrames++;
+  const elapsed = now - measuredStart;
+  if (elapsed >= 1000) {
+    const actual = Math.min(targetFps, Math.round((measuredFrames * 1000) / elapsed));
+    const badge = document.getElementById('liveFpsBadge');
+    if (badge) badge.textContent = `FPS: ${actual} / ${targetFps}`;
+    measuredFrames = 0;
+    measuredStart = now;
+  }
+}
+
+// --- MULTI-LANGUAGE (UZ / RU / EN) ---
+const translations = {
+  uz: {
+    settings_title: '⚙️ Sozlamalar',
+    settings_desc: 'FPS rejimi, ekran moslashuvi va interfeys tilini sozlash.',
+    admin_title: 'Admin paneli',
+    admin_desc: 'Boshqaruv tizimi va foydalanuvchilar natijalari nazorati.',
+    back_step: '← Orqaga'
+  },
+  ru: {
+    settings_title: '⚙️ Настройки',
+    settings_desc: 'Режим FPS, адаптация экрана и смена языка интерфейса.',
+    admin_title: 'Админ-панель',
+    admin_desc: 'Управление системой и контроль результатов пользователей.',
+    back_step: '← Назад'
+  },
+  en: {
+    settings_title: '⚙️ Settings',
+    settings_desc: 'FPS mode, device adaptation, and interface language.',
+    admin_title: 'Admin Panel',
+    admin_desc: 'System management and user test results overview.',
+    back_step: '← Back'
+  }
+};
+
+function setAppLanguage(lang) {
+  const code = translations[lang] ? lang : 'uz';
+  localStorage.setItem(LANG_STORAGE_KEY, code);
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = code;
+
+  const dict = translations[code];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  const langBox = document.getElementById('langStatusBox');
+  const names = { uz: 'O‘zbekcha', ru: 'Русский', en: 'English' };
+  if (langBox) {
+    langBox.innerHTML = `Joriy til: <strong>${names[code]}</strong>.`;
+  }
+}
+
+// --- INITIALIZATION ---
+(function initApp() {
+  recordVisitOncePerSession();
+  shuffleQuestions();
+  renderPhishing();
+  const u = readLocalProfile();
+  if (u) {
+    document.getElementById('profileFirst').value = u.first || '';
+    document.getElementById('profileLast').value = u.last || '';
+    document.getElementById('heroUserName').textContent = u.first || 'Foydalanuvchi';
+    document.getElementById('profileStatus').textContent = `✅ Saqlangan profil: ${u.first} ${u.last} (Eng yaxshi test balli: ${u.score || 0}/20)`;
+  }
+  renderRating();
+  const savedFps = Number(localStorage.getItem(FPS_STORAGE_KEY) || '60');
+  setAppFps(savedFps);
+  const savedLang = localStorage.getItem(LANG_STORAGE_KEY) || 'uz';
+  setAppLanguage(savedLang);
+  fpsLoop(performance.now());
+})();
+</script>
+</body>
+</html>
